@@ -1,8 +1,6 @@
 #ifndef FRAMER_H
 #define FRAMER_H
 
-#define _POSIX_C_SOURCE 200809L
-
 #include "protocol.h"
 #include <stdbool.h>
 // Pas besoin d'include stdint deja fait dans protocol.h

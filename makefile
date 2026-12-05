@@ -81,5 +81,5 @@ arduino/build/%.o: arduino/src/%.c | sync_arduino
 	$(COMPILATEUR) $(OPTIONS) -c $^ -o $@
 
 clean:
-	@$(RM) -r $(HEX) $(ELF) $(BIN) arduino/build arduino/include raspberry/build raspberry/include test_*
+	@$(RM) -r $(HEX) $(ELF) $(BIN) arduino/build arduino/include raspberry/build raspberry/include test_* udp_server
 	clear

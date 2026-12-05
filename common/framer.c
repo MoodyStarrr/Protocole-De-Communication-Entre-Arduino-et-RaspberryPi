@@ -78,8 +78,8 @@ framer_return_t frame_parser(uint8_t received, framer_context_t * ctx){
           framer_reset(ctx);
           return FRAME_INVALID;
         }
+        ctx->state = READ_END;
       }
-      ctx->state = READ_END;
       return FRAME_IN_PROGRESS;
 
     case READ_END:
