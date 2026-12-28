@@ -13,14 +13,12 @@ ALL_RASPBERRY_SRC = $(filter-out $(R_SRC),$(RASPBERRY_SRC)) $(R_SRC)
 RASPBERRY_OBJ = $(ALL_RASPBERRY_SRC:raspberry/src/%.c=raspberry/build/%.o)
 BIN = Raspberry_side
 
-.PHONY: all sync_raspberry sync_arduino flash clean
+.PHONY: all sync_arduino flash clean test_queue
 
 all: $(BIN)
 
 $(BIN): $(RASPBERRY_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
-
-sync_raspberry: $(R_INC) $(R_SRC) 
 
 raspberry/include/%.h : common/%.h
 	@mkdir -p raspberry/include/
@@ -30,14 +28,18 @@ raspberry/src/%.c : common/%.c
 	@mkdir -p raspberry/src/
 	cp $^ $@
 
-raspberry/build/%.o: raspberry/src/%.c | sync_raspberry
+raspberry/build/%.o: raspberry/src/%.c $(wildcard raspberry/addon/*.h) $(R_INC)
 	@mkdir -p raspberry/build
-	$(CC) $(CFLAGS) -c $^ -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 	@# $^ pour appeler tous les .c présents dans src/
 
 ## test variables 
 CFLAGS_TEST = -Wall -Wextra -g -O0 -Iraspberry/addon -Icommon/ -std=c99
 test_%: misc/test_%.c  $(wildcard common/*) # On regarde tout ce qu'il y a dans common/, les .c pour la compil et les .h au cas ou ils auraient changé
+	@$(CC) $(CFLAGS_TEST) $(filter %.c, $^) -o $@  # filtre ou on garde seulement les .c car le compilateur n'accepte pas les .h
+	./$@
+
+test_queue: misc/test_queue.c raspberry/src/queue.c raspberry/addon/queue.h $(wildcard common/*) 
 	@$(CC) $(CFLAGS_TEST) $(filter %.c, $^) -o $@  # filtre ou on garde seulement les .c car le compilateur n'accepte pas les .h
 	./$@
 
