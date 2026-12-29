@@ -13,7 +13,7 @@ ALL_RASPBERRY_SRC = $(filter-out $(R_SRC),$(RASPBERRY_SRC)) $(R_SRC)
 RASPBERRY_OBJ = $(ALL_RASPBERRY_SRC:raspberry/src/%.c=raspberry/build/%.o)
 BIN = Raspberry_side
 
-.PHONY: all sync_arduino flash clean test_queue
+.PHONY: all sync_arduino flash clean 
 
 all: $(BIN)
 
@@ -35,7 +35,8 @@ raspberry/build/%.o: raspberry/src/%.c $(wildcard raspberry/addon/*.h) $(R_INC)
 
 ## test variables 
 CFLAGS_TEST = -Wall -Wextra -g -O0 -Iraspberry/addon -Icommon/ -std=c99
-test_%: misc/test_%.c  $(wildcard common/*) # On regarde tout ce qu'il y a dans common/, les .c pour la compil et les .h au cas ou ils auraient changé
+TEST = test_crc test_framer
+$(TEST): test_%: misc/test_%.c  $(wildcard common/*) # On regarde tout ce qu'il y a dans common/, les .c pour la compil et les .h au cas ou ils auraient changé
 	@$(CC) $(CFLAGS_TEST) $(filter %.c, $^) -o $@  # filtre ou on garde seulement les .c car le compilateur n'accepte pas les .h
 	./$@
 
@@ -43,6 +44,7 @@ test_queue: misc/test_queue.c raspberry/src/queue.c raspberry/addon/queue.h $(wi
 	@$(CC) $(CFLAGS_TEST) $(filter %.c, $^) -o $@  # filtre ou on garde seulement les .c car le compilateur n'accepte pas les .h
 	./$@
 
+.PHONY: $(TEST) test_queue
 ## arduino side variable declaration
 COMPILATEUR = avr-gcc
 CIBLE = atmega328p                      
@@ -83,5 +85,5 @@ arduino/build/%.o: arduino/src/%.c | sync_arduino
 	$(COMPILATEUR) $(OPTIONS) -c $^ -o $@
 
 clean:
-	@$(RM) -r $(HEX) $(ELF) $(BIN) arduino/build arduino/include raspberry/build raspberry/include test_* udp_server
+	@$(RM) -r $(HEX) $(ELF) $(BIN) arduino/build arduino/include raspberry/build raspberry/include $(TEST) test_queue udp_server
 	clear

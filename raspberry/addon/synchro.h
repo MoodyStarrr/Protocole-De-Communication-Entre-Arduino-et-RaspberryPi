@@ -9,8 +9,8 @@ typedef struct {
   bool stop;
   pthread_cond_t ready;
   pthread_mutex_t mutex;
-  uint16_t missed_messages; // 65535 limit 
-  bool satured;
+  uint16_t missed_messages; // 65535 limit Stays at limit when saturation is reached
+  bool saturated;
   queue_buffer_t queue;
 }synchro_thread_state_t;
 
